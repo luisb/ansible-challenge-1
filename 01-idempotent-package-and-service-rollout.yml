@@ -1,0 +1,32 @@
+---
+- name: Install and configure Nginx
+  hosts: all
+  become: true
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+
+    - name: Configure Nginx
+      ansible.builtin.template:
+        dest: /etc/nginx/nginx.conf
+        src: nginx-conf.j2
+      notify: restart nginx
+
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+  post_tasks:
+    - name: Flush handlers
+      ansible.builtin.meta:
+        flush_handlers
